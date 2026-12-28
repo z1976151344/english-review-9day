@@ -6,3 +6,31 @@
 .presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.preset{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 13px;color:var(--green);font-weight:700}.preset.on{background:var(--green);color:#fff}
 .zh{font-size:12px;color:var(--muted)}
 @media(max-width:380px){.modules{grid-template-columns:1fr 1fr 1fr}.module b{font-size:12px}}
+
+/* Dark mode */
+[data-theme="dark"]{--green:#7fc7a5;--green2:#5da888;--orange:#e89a5c;--cream:#141a17;--paper:#1e2621;--ink:#e8efe9;--muted:#9aa79d;--line:#33413a;--soft:#26332c;--warn:#3a2c20;--good:#1f3a2a;--bad:#3d2622;--shadow:0 7px 24px rgba(0,0,0,.35)}
+[data-theme="dark"] .hero{background:#1d3d30;color:#f2f7f0}
+[data-theme="dark"] .hero p{color:#bcd6c6}
+[data-theme="dark"] .hero-stats span{color:#9fc0ab}
+[data-theme="dark"] .pill{background:#26332c;color:var(--green)}
+[data-theme="dark"] .logo{background:#2f6a52;color:#fff}
+[data-theme="dark"] .btn{background:#2f6a52;color:#fff}
+[data-theme="dark"] .btn.orange{background:var(--orange);color:#241708}
+[data-theme="dark"] .btn.secondary{background:#26332c;color:var(--green)}
+[data-theme="dark"] .btn.outline{color:var(--green)}
+[data-theme="dark"] .option,[data-theme="dark"] .control input,[data-theme="dark"] .unit-select{background:#232e28;color:var(--ink)}
+[data-theme="dark"] .option .letter{background:#2c3a32;color:var(--green)}
+[data-theme="dark"] .option.selected{background:#24382c}
+[data-theme="dark"] .word{background:#33291d;color:#e8b07d;border-color:#4d3d28}
+[data-theme="dark"] .word.active{background:#24382c}
+[data-theme="dark"] .blank{background:#2a332c;border-color:#4a5a4f}
+[data-theme="dark"] .blank.filled{background:#24382c}
+[data-theme="dark"] .tag{background:#3a2f1e;color:#e8b07d}
+[data-theme="dark"] .hint{background:#26332c;color:var(--green)}
+[data-theme="dark"] .ref-answer{background:#33291d;color:#d9e6dc}
+[data-theme="dark"] .instruction,[data-theme="dark"] .score-box{background:#232e28;color:var(--muted)}
+[data-theme="dark"] .module .icon{background:var(--soft);color:var(--green)}
+[data-theme="dark"] .module:nth-child(2) .icon{background:#3a2c20;color:#e8b07d}
+[data-theme="dark"] .module:nth-child(3) .icon{background:#26303d;color:#9db8cc}
+[data-theme="dark"] .progress-track{background:#2c3a32}
+.theme-toggle{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer}
