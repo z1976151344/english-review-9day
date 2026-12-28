@@ -5,6 +5,12 @@
 <meta name="theme-color" content="#204b3b"><meta name="description" content="English Review — 9 Day Sprint：听力、选词填空、汉译英">
 <title>English Review — 9 Day Sprint</title>
 <link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="英语复习">
 </head>
 <body><main class="app">
 <header class="top"><div class="brand"><div class="logo">英</div><div><small>ENGLISH REVIEW</small><strong>9 Day Sprint</strong></div></div><span class="pill">V2.0</span></header>
@@ -12,10 +18,10 @@
  <div class="hero"><div class="eyebrow">今日练习 · TODAY</div><h1>把每一轮复习<br>都练扎实。</h1><p>听力 84 题 · 选词填空 6 篇 60 空 · 汉译英 36 题</p>
  <div class="hero-stats"><div><b id="todayRounds">0</b><span>今日完成轮数</span></div><div><b id="dailyGoal">1</b><span>每日目标轮数</span></div><div><b>18</b><span>资料页</span></div></div></div>
  <div id="resumeBox"></div>
- <div class="section-title">下载到手机</div>
- <div class="panel"><div class="row"><div><b>下载完整程序</b><div class="sub">点下面按钮直接下载 ZIP（约 42KB），解压后用浏览器打开 index.html 就能离线练</div></div><span class="tag">ZIP</span></div>
- <a class="btn orange full" style="display:block;text-align:center;text-decoration:none;margin-top:13px" href="https://github.com/z1976151344/english-review-9day/releases/download/v1.0.0/English-Review-9-Day-Sprint.zip" download>⬇ 点这里下载到手机</a>
- <div class="sub" style="margin-top:10px">不想下载也可以：用谷歌浏览器打开本页，点右上角「⋮」→「添加到主屏幕」，以后点桌面图标就能直接练。</div></div>
+ <div class="section-title">安装到手机</div>
+ <div class="panel" id="installPanel"><div class="row"><div><b>当程序装到手机上</b><div class="sub">点下面按钮安装，桌面会出现「英语复习」图标，点开就像普通 App 一样用，还能离线练</div></div><span class="tag">App</span></div>
+ <button class="btn orange full" id="installBtn" style="margin-top:13px" onclick="installApp()">⬇ 安装到手机</button>
+ <div class="sub" id="installHint" style="margin-top:10px">如果点了没反应：用谷歌浏览器打开本页，点右上角「⋮」→「安装应用」或「添加到主屏幕」。</div></div>
  <div class="section-title">完整练习</div>
  <div class="panel"><div class="row"><div><b>开始完整练习</b><div class="sub">听力 → 选词填空 → 汉译英，大题随机、题内顺序不变</div></div><span class="tag">全题库</span></div>
  <button class="btn full" style="margin-top:13px" onclick="startMode('all')">开始完整练习</button></div>
@@ -44,4 +50,29 @@
 <script src="js/cloze.js"></script>
 <script src="js/translation.js"></script>
 <script src="js/app.js"></script>
+<script>
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
+window.addEventListener('appinstalled', () => {
+  const p = document.getElementById('installPanel');
+  if (p) p.innerHTML = '<div class="row"><div><b>已安装 ✓</b><div class="sub">以后点桌面上的「英语复习」图标就能直接练</div></div></div>';
+});
+if (window.matchMedia('(display-mode: standalone)').matches) {
+  const p = document.getElementById('installPanel');
+  if (p) p.style.display = 'none';
+}
+async function installApp() {
+  if (deferredInstall) {
+    deferredInstall.prompt();
+    await deferredInstall.userChoice;
+    deferredInstall = null;
+  } else {
+    const h = document.getElementById('installHint');
+    if (h) { h.style.color = '#b86c38'; h.style.fontWeight = '700'; h.textContent = '请点浏览器右上角「⋮」→「安装应用」或「添加到主屏幕」，就能装成 App。'; }
+  }
+}
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('service-worker.js').catch(() => {});
+}
+</script>
 </body></html>
