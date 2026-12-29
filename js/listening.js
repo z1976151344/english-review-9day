@@ -19,7 +19,7 @@ function renderListening(g){
   }
   return `<div class="instruction">本大题小题按原资料顺序，选项顺序已随机。点选作答，可改选；全部答完后提交。</div>`+
   g.questions.map((q,i)=>`<div class="question-card"><div class="qtitle">第 ${i+1} 题</div><div class="options">
-    ${q.options.map((o,j)=>`<button class="option ${q.selected===j?'selected':''}" onclick="chooseOption(${i},${j})"><span class="letter">${'ABCD'[j]}</span><span>${esc(o.text)}</span></button>`).join('')}
+    ${q.options.map((o,j)=>`<button class="option ${q.selected===j?'selected':''}" onclick="chooseOption(${i},${j})"><span class="letter">${'ABCD'[j]}</span><span>${esc(o.text)}<span class="zh" style="display:block;margin-top:2px">${esc(o.zh)}</span></span></button>`).join('')}
     </div></div>`).join('')+
   `<div class="bottom-actions"><button class="btn full" onclick="submitListening()">提交本大题</button></div>`;
 }
