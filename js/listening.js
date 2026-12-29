@@ -3,7 +3,7 @@ function makeListeningGroups(unitFilter){
   const groups=[];
   BANK.listening.filter(u=>!unitFilter||u.unit===unitFilter).forEach(u=>{
     u.sections.forEach(s=>groups.push({type:'listening',unit:u.unit,name:s.name,submitted:false,
-      questions:s.questions.map(q=>({options:shuffle(q.options.map((text,i)=>({text,zh:q.zh[i],correct:i===q.correct}))),selected:null}))}));
+      questions:s.questions.map((q,qi)=>({qi,options:shuffle(q.options.map((text,i)=>({text,zh:q.zh[i],correct:i===q.correct}))),selected:null}))}));
   });
   return shuffle(groups);
 }
@@ -29,6 +29,7 @@ function submitListening(){
   if(g.questions.some(q=>q.selected===null)){toast('请先完成本大题所有小题');return;}
   g.submitted=true;
   g.correct=g.questions.filter(q=>q.options[q.selected].correct).length;
+  recordWrongListening(g);
   session.stats.listeningCorrect+=g.correct;session.stats.listeningTotal+=g.questions.length;
   saveSession();renderGroup();
 }

@@ -10,7 +10,7 @@ const cur=()=>session.groups[session.index];
 function toast(t){const n=document.createElement('div');n.textContent=t;
   n.style.cssText='position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#203f33;color:white;padding:10px 16px;border-radius:24px;font-size:13px;z-index:10;box-shadow:0 5px 25px #0002';
   document.body.appendChild(n);setTimeout(()=>n.remove(),1700);}
-function show(which){['home','practice','result','historyScreen'].forEach(id=>$(id).classList.toggle('hidden',id!==which));window.scrollTo({top:0});}
+function show(which){['home','practice','result','historyScreen','wrongScreen'].forEach(id=>$(id).classList.toggle('hidden',id!==which));window.scrollTo({top:0});}
 function selectedUnit(){const v=$('unitFilter').value;return v==='all'?null:+v;}
 function getDaily(){const r=read('engDaily',{});return r.date===today()?r:{date:today(),rounds:0};}
 function refreshHome(){
@@ -18,13 +18,16 @@ function refreshHome(){
   const target=read('engTarget',1);$('dailyTarget').value=target;$('dailyGoal').textContent=target;
   $('presets').innerHTML=[1,2,3,5].map(n=>`<button class="preset ${target===n?'on':''}" onclick="setTarget(${n})">每天${n}轮</button>`).join('')
     +`<button class="preset ${![1,2,3,5].includes(target)?'on':''}" onclick="document.getElementById('dailyTarget').focus()">自定义</button>`;
+  const wrongCount=Object.keys(read('engWrong',{})).length;
+  $('wrongBox').innerHTML=`<div class="panel" style="margin-bottom:14px"><div class="row"><div><b>错题本</b><div class="sub">${wrongCount?('共 '+wrongCount+' 道错题，练对自动移除'):'暂无错题，答错会自动收藏到这里'}</div></div>
+    <button class="btn ${wrongCount?'orange':'secondary'}" onclick="showWrong()">查看错题</button></div></div>`;
   const saved=read('engSession',null);
   $('resumeBox').innerHTML=saved?`<div class="panel" style="margin-bottom:14px"><div class="row"><div><b>有未完成的练习</b><div class="sub">${modeName(saved.mode)} · 进度大题 ${Math.min(saved.index+1,saved.groups.length)}/${saved.groups.length}</div></div>
     <button class="btn orange" onclick="resumeSession()">继续练习</button></div></div>`:'';
 }
 function setTarget(n){write('engTarget',n);refreshHome();toast('每日目标已设为 '+n+' 轮');}
 function saveTarget(){const v=Math.max(1,Math.min(99,Math.floor(Number($('dailyTarget').value))||1));setTarget(v);}
-function modeName(m){return {all:'完整练习',listening:'听力专项',cloze:'选词填空专项',translation:'汉译英专项'}[m]||m;}
+function modeName(m){return {all:'完整练习',listening:'听力专项',cloze:'选词填空专项',translation:'汉译英专项',wrong:'错题重练'}[m]||m;}
 function makeGroups(mode,unitFilter){
   let groups=[];
   if(mode==='all'||mode==='listening')groups.push(...makeListeningGroups(mode==='all'?null:unitFilter));
@@ -104,4 +107,72 @@ function clearHistory(){
   localStorage.removeItem('engHistory');localStorage.removeItem('engDaily');
   toast('历史记录已清空');showHistory();refreshHome();
 }
+
+/* 错题本：答错自动收藏，练对自动移除（听力+选词；汉译英不判分不收） */
+function recordWrongListening(g){
+  const book=read('engWrong',{});
+  g.questions.forEach((q,i)=>{
+    const key='L-'+g.unit+'-'+g.name+'-'+(q.qi??i);
+    if(q.options[q.selected].correct)delete book[key];
+    else book[key]={type:'listening',unit:g.unit,name:g.name,qi:(q.qi??i),at:today()};
+  });
+  write('engWrong',book);
+}
+function recordWrongCloze(g,src){
+  const book=read('engWrong',{});
+  src.answers.forEach((a,i)=>{
+    const key='C-'+g.unit+'-'+(i+1);
+    if(g.answers[i+1]===a)delete book[key];
+    else book[key]={type:'cloze',unit:g.unit,blank:i+1,at:today()};
+  });
+  write('engWrong',book);
+}
+function wrongItems(){return Object.values(read('engWrong',{}));}
+function showWrong(){
+  const items=wrongItems();
+  const lis=items.filter(x=>x.type==='listening'),clo=items.filter(x=>x.type==='cloze');
+  const lisHtml=lis.map(x=>{
+    const u=BANK.listening.find(u=>u.unit===x.unit),sec=u&&u.sections.find(s=>s.name===x.name),q=sec&&sec.questions[x.qi];
+    if(!q)return '';
+    return `<div class="question-card"><div class="row"><b>听力 · Unit ${x.unit} · ${esc(x.name)} 第 ${x.qi+1} 题</b><span class="tag">${esc(x.at||'')}</span></div>
+    <div class="answerline">正确答案：${esc(q.options[q.correct])} <span class="zh">${esc(q.zh[q.correct])}</span></div></div>`;
+  }).join('');
+  const cloHtml=clo.map(x=>{
+    const c=BANK.cloze.find(c=>c.unit===x.unit);
+    if(!c)return '';
+    return `<div class="question-card"><div class="row"><b>选词填空 · Unit ${x.unit} 第 ${x.blank} 空</b><span class="tag">${esc(x.at||'')}</span></div>
+    <div class="answerline">正确答案：${esc(c.answers[x.blank-1])}</div></div>`;
+  }).join('');
+  $('wrongScreen').innerHTML=`<div class="screen-head"><div><div class="kicker">WRONG QUESTIONS</div><h2>错题本</h2><div class="sub">共 ${items.length} 道 · 听力 ${lis.length} · 选词 ${clo.length} · 练对自动移除</div></div>
+  <button class="btn outline" onclick="show('home');refreshHome()">返回</button></div>
+  ${items.length?`<div class="bottom-actions" style="margin:0 0 14px"><button class="btn full" onclick="startWrong()">重练全部错题</button></div>${lisHtml}${cloHtml}
+  <div class="bottom-actions"><button class="btn outline" onclick="clearWrong()">清空错题本</button></div>`
+  :'<div class="panel"><b>暂无错题 🎉</b><div class="sub" style="margin-top:6px">练习中答错的听力和选词题会自动收藏到这里，练对后自动移除。</div></div>'}`;
+  show('wrongScreen');
+}
+function startWrong(){
+  const items=wrongItems();if(!items.length){toast('暂无错题');return;}
+  const groups=[];
+  const bySec={};
+  items.filter(x=>x.type==='listening').forEach(x=>{const k=x.unit+'|'+x.name;(bySec[k]=bySec[k]||[]).push(x);});
+  Object.values(bySec).forEach(list=>{
+    const u=BANK.listening.find(u=>u.unit===list[0].unit),sec=u.sections.find(s=>s.name===list[0].name);
+    groups.push({type:'listening',unit:list[0].unit,name:list[0].name,submitted:false,
+      questions:list.sort((a,b)=>a.qi-b.qi).map(x=>{const q=sec.questions[x.qi];
+        return {qi:x.qi,options:shuffle(q.options.map((text,i)=>({text,zh:q.zh[i],correct:i===q.correct}))),selected:null};})});
+  });
+  [...new Set(items.filter(x=>x.type==='cloze').map(x=>x.unit))].forEach(unit=>{
+    const c=BANK.cloze.find(c=>c.unit===unit);
+    groups.push({type:'cloze',unit,answers:{},submitted:false,activeWord:null,wordOrder:shuffle(c.words)});
+  });
+  session={mode:'wrong',unitFilter:null,groups,index:0,
+    stats:{listeningCorrect:0,listeningTotal:0,clozeCorrect:0,clozeTotal:0,translationDone:0,translationTotal:0},
+    startedAt:Date.now()};
+  saveSession();show('practice');renderGroup();
+}
+function clearWrong(){
+  if(!confirm('确定要清空错题本吗？'))return;
+  localStorage.removeItem('engWrong');toast('错题本已清空');showWrong();refreshHome();
+}
+
 refreshHome();

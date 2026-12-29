@@ -46,6 +46,7 @@ function submitCloze(){
   if(Object.keys(g.answers).length!==10){toast('请先完成全部10个空');return;}
   g.submitted=true;
   g.correct=src.answers.filter((a,i)=>g.answers[i+1]===a).length;
+  recordWrongCloze(g,src);
   session.stats.clozeCorrect+=g.correct;session.stats.clozeTotal+=10;
   saveSession();renderGroup();
 }
