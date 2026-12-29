@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="英语复习">
 </head>
 <body><main class="app">
-<header class="top"><div class="brand"><div class="logo">英</div><div><small>ENGLISH REVIEW</small><strong>9 Day Sprint</strong></div></div><span style="display:flex;gap:8px;align-items:center"><button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">🌙 深色</button><span class="pill">V2.0</span></span></header>
+<header class="top"><div class="brand"><div class="logo">英</div><div><small>ENGLISH REVIEW</small><strong id="sprintTitle">9 Day Sprint</strong></div></div><span style="display:flex;gap:8px;align-items:center"><button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">🌙 深色</button><span class="pill">V2.0</span></span></header>
 <section id="home">
  <div class="hero"><div class="eyebrow">今日练习 · TODAY</div><h1>把每一轮复习<br>都练扎实。</h1><p>听力 84 题 · 选词填空 6 篇 60 空 · 汉译英 36 题</p>
  <div class="hero-stats"><div><b id="todayRounds">0</b><span>今日完成轮数</span></div><div><b id="dailyGoal">1</b><span>每日目标轮数</span></div><div><b>18</b><span>资料页</span></div></div></div>
@@ -81,4 +81,4 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('service-worker.js').catch(() => {});
 }
 </script>
-</body></html>
+<script>(function(){var exam=new Date(2027,0,6);var now=new Date();var today=new Date(now.getFullYear(),now.getMonth(),now.getDate());var left=Math.round((exam-today)/86400000);var el=document.getElementById('sprintTitle');if(el)el.textContent=left>0?left+' Day Sprint':(left===0?'考试日，加油':'Sprint 完成');})();</script></body></html>
