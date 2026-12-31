@@ -27,10 +27,10 @@ function refreshHome(){
 }
 function setTarget(n){write('engTarget',n);refreshHome();toast('每日目标已设为 '+n+' 轮');}
 function saveTarget(){const v=Math.max(1,Math.min(99,Math.floor(Number($('dailyTarget').value))||1));setTarget(v);}
-function modeName(m){return {all:'完整练习',listening:'听力专项',cloze:'选词填空专项',translation:'汉译英专项',wrong:'错题重练'}[m]||m;}
+function modeName(m){return {all:'完整练习',listening:'听力专项',listeningNoZh:'听力无翻译专项',cloze:'选词填空专项',translation:'汉译英专项',wrong:'错题重练'}[m]||m;}
 function makeGroups(mode,unitFilter){
   let groups=[];
-  if(mode==='all'||mode==='listening')groups.push(...makeListeningGroups(mode==='all'?null:unitFilter));
+  if(mode==='all'||mode==='listening'||mode==='listeningNoZh')groups.push(...makeListeningGroups(mode==='all'?null:unitFilter,mode==='listeningNoZh'));
   if(mode==='all'||mode==='cloze')groups.push(...makeClozeGroups(mode==='all'?null:unitFilter));
   if(mode==='all'||mode==='translation')groups.push(...makeTranslationGroup(mode==='all'?null:unitFilter));
   return groups;
@@ -45,7 +45,7 @@ function resumeSession(){const s=read('engSession',null);if(!s){refreshHome();re
 function saveSession(){if(session)write('engSession',session);}
 function headerGroup(g){
   const n=session.index+1,total=session.groups.length;
-  const title=g.type==='listening'?'听力':g.type==='cloze'?'选词填空':'汉译英';
+  const title=g.type==='listening'?(g.noZh?'听力无翻译':'听力'):g.type==='cloze'?'选词填空':'汉译英';
   const sub=g.type==='listening'?`Unit ${g.unit} · ${g.name}`:g.type==='cloze'?`Unit ${g.unit} · 完整文章 10个空`:(g.unit?`Unit ${g.unit} · ${g.cards.length}题`:`全部Unit · ${g.cards.length}题卡片随机`);
   return `<div class="screen-head"><div><div class="kicker">${modeName(session.mode)}</div><h2>${title}</h2><div class="sub">${sub}</div></div>
   <span class="counter">大题 ${n}/${total}</span></div>

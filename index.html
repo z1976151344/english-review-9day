@@ -32,6 +32,7 @@
  <select id="unitFilter" class="unit-select"><option value="all">全部 Unit</option><option value="1">Unit 1</option><option value="2">Unit 2</option><option value="3">Unit 3</option><option value="4">Unit 4</option><option value="5">Unit 5</option><option value="6">Unit 6</option></select></div>
  <div class="modules">
   <button class="module" onclick="startMode('listening',selectedUnit())"><div class="icon">♫</div><b>听力</b><small>大题随机 · 选项随机 · 自动判分</small></button>
+  <button class="module" onclick="startMode('listeningNoZh',selectedUnit())"><div class="icon">♫</div><b>听力无翻译</b><small>只看英文选项 · 全程无翻译 · 自动判分</small></button>
   <button class="module" onclick="startMode('cloze',selectedUnit())"><div class="icon">Aa</div><b>选词填空</b><small>点词填空 · 每篇10空</small></button>
   <button class="module" onclick="startMode('translation',selectedUnit())"><div class="icon">译</div><b>汉译英</b><small>提示词 · 查看答案自检</small></button>
  </div>
